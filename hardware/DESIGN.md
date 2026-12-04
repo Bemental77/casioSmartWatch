@@ -11,6 +11,31 @@ A replacement board for the Casio CA-53W-1 calculator watch (Casio module 3208),
 original keypad, side buttons, strap and piezo. Added on top of Kepler: a rechargeable battery, a custom
 deeper plastic back plate, and sealed charge contacts so the watch can be waterproof.
 
+## Features the watch must do (chosen by the owner 2026-12-04)
+
+Phone over Bluetooth:
+- Notifications (calls, texts, app alerts with sender name)
+- Music control from the keypad
+- Find phone / find watch
+- Time, time zone, weather and calendar sync
+
+Keypad (16 keys), beyond the calculator:
+- Bluetooth keyboard / macros (acts as a wireless keypad for a PC or phone)
+- Quick replies and short text entry
+- Direct-launch keys (timer, stopwatch, alarm, flashlight, counter)
+- Games
+- BLE security work (sniff / relay). Built for the owner's own devices and learning; the radio is wired, the pentest firmware is the owner's to write.
+
+Extra hardware on the board:
+- Flashlight / backlight LED
+- Environment sensors (temperature, pressure / altitude, compass)
+
+Display behaviour:
+- OLED, wakes on a button press (not always-on)
+
+Almost every keypad and phone feature is firmware on the nRF54L15 and costs no extra parts. The flashlight LED,
+the environment sensors and the display each add parts, folded into the parts list below.
+
 ## Mechanical (from published CA-53W projects, to confirm on a real watch)
 
 | Item | Value | Source |
@@ -24,8 +49,23 @@ deeper plastic back plate, and sealed charge contacts so the watch can be waterp
 
 GoodWatch has no licence file, so its files are used as a measurement reference only. Nothing is copied from them.
 
-Still to measure on the real watch: display window size, LCD glass size and seat depth, back plate screw
-pattern, gasket seat, piezo position and spring contact, side-button leaf contact positions, available depth.
+### Dimensions found in a CAD model (GoodWatch `measurements/`, a hobbyist FreeCAD caliper model, not Casio data)
+
+| Item | Value | Note |
+|---|---|---|
+| LCD glass | 23.7 x 11.6 x 0.7 mm | original segment LCD, which this board replaces |
+| Display window in the case front | opening 23.0 x 10.5 mm; an upper bound on what is visible | the replacement display must show through this |
+| Component height limit, display side of board | about 0.65 mm | a chip antenna does not fit here; tall parts go on the rear |
+| Caseback | stainless steel, 4 PH000 screws into plastic, rubber sealing ring | screw spacing and dish depth still not published |
+| Piezo | disc glued to the caseback, met by a coil spring through a hole at the keypad end | disc diameter not published |
+| Keypad matrix (GoodWatch, firmware-remappable) | rows: `7 8 9 /` / `4 5 6 *` / `1 2 3 -` / `0 . = +`; 8 of 9 strip pads used, leftmost pad unused | legends are the physical keys |
+| Side buttons | two on one side: MODE/C, and recessed ADJ; leaf springs to the board edge at 3.8 mm and 11.3 mm above the bottom edge | pusher diameter not published |
+
+Local CAD copies: `C:\Users\Admin\AppData\Local\Temp\claude\s\531028030823\scratchpad\cad\`.
+
+Still not published anywhere online (need a real watch): caseback outline, screw-hole spacing, dish depth;
+gasket and screw part numbers and sizes; piezo disc diameter; exact visible window size; crystal-to-PCB depth;
+total internal cavity depth; key pitch.
 
 ## Parts
 
@@ -169,9 +209,31 @@ Capacitor values are from the SSD1316 controller datasheet's charge-pump example
 - Standard assembly needs boards of 70 x 70 mm or more, so this 25.6 x 27.6 mm board goes in a panel with edge rails (rails 5 mm or wider).
 - 0.8 mm thickness is offered in both tiers.
 
+## Cost and timeline (research 2026-12-04, estimates marked)
+
+| | 2 watches | 5 watches |
+|---|---|---|
+| JLCPCB boards + Standard assembly + parts + UPS + 35% US tariff | ~$273 (est) | ~$324 (est) |
+| CA-53W-1 watches at $39.95 | $79.90 | $199.75 |
+| Displays + batteries + pogo cables | ~$29 (est) | ~$73 (est) |
+| nRF54L15 DK programmer (once) | $39.00 | $39.00 |
+| **Total, less back plate** | **~$421 (est)** | **~$636 (est)** |
+
+- Per-board parts about $10 (nPM1304 QFN pre-order) or about $9.30 (CSP).
+- JLCPCB pre-collects a **35% US tariff** on PCB and PCBA for individual buyers (their rate table, effective 2026-03-17).
+- Timeline if all parts are in stock: about day 9 earliest, day 12-16 typical. With the zero-stock nPM1304 QFN pre-order: about day 30-45.
+
+Key prices: nRF54L15 $4.61; nPM1304 QFN $4.22 (pre-order, 0 stock) / CSP $3.22 (1,414 stock) / DigiKey QFN $3.36 (429 stock);
+AN2051 antenna $0.46; 32 MHz crystal from $0.07; 32.768 kHz crystal from $0.24; OLED panel $1.83 (buydisplay);
+Adafruit 100 mAh LiPo $5.95; nRF54L15 DK $39.00; CA-53W-1 $39.95 (Walmart, in stock; Casio US sold out).
+
+Sourcing changes: the pogo receptacle LCSC C3001863 is discontinued, use a 2-pin 2.54 mm magnetic pair (Amazon ~$6.80
+or AliExpress ~$1). Order the watch from Walmart; Casio US is sold out and Amazon quotes Dec 23 - Jan 8.
+
 ## Open items
 
-1. nPM1304 QFN32 is at zero stock at JLCPCB. Choices: pre-order it, or switch to the in-stock CSP package (harder to inspect and rework).
+0. **Display fit (first to settle).** The 0.87" (29.0 x 8.7 mm) and 0.91" (30.0 x 11.5 mm) OLED panels are wider than the 25.6 mm module cavity and the 23.0 x 10.5 mm window, even though their active areas fit. The display must be re-chosen to a panel whose glass outline fits inside about 25 x 11 mm, or mounted by the custom front/back parts. Resolve once the watch is measured.
+1. nPM1304 QFN32 is at zero stock at JLCPCB. Choices: pre-order it, consign a DigiKey unit ($3.36, 429 in stock), or switch to the in-stock CSP package (harder to inspect and rework).
 2. Piezo loudness at 1.8 V direct drive is unknown **(inferred: quiet)**. Casio's original board is presumed to have used a 14 mH inductor; Outatime Pro uses a PAM8904 driver.
 3. OLED VBAT needs 3.5 V or more, so the display is out of spec once the battery drops below about 3.5 V.
 4. Antenna match on a board this small must be tuned; a pi-network footprint is kept for that. Keep-out for the AN2051 was not found.
