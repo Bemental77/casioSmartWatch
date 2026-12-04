@@ -1,255 +1,243 @@
-# CA-53W smart watch board: parts and pin assignments
+# CA-53W smart watch board: design
 
-Status: draft for schematic entry, 2026-12-04. Nothing here has been built or measured on a real watch yet.
+Status: parts chosen, pre-schematic. Revised 2026-12-04 for the owner's requirements: **full color, great battery,
+hackable, create games, run whatever**. Nothing has been built or test-fitted in a real watch yet.
 
-Every value below comes from a datasheet, vendor page or published project file, read on 2026-12-04, unless it is marked **(inferred)** or **(to confirm)**. Sources are listed at the end.
+Every value below comes from a datasheet, vendor page or published project file, read on 2026-12-04, unless it is
+marked **(inferred)**, **(estimate)** or **(to confirm)**. Sources are listed at the end.
 
 ## What this is
 
 A replacement board for the Casio CA-53W-1 calculator watch (Casio module 3208), in the spirit of
-[F91 Kepler](https://github.com/PegorK/F91_Kepler): Bluetooth and an OLED in the original case, keeping the
-original keypad, side buttons, strap and piezo. Added on top of Kepler: a rechargeable battery, a custom
-deeper plastic back plate, and sealed charge contacts so the watch can be waterproof.
+[F91 Kepler](https://github.com/PegorK/F91_Kepler): Bluetooth and an OLED in the original case. It keeps the original
+keypad, side buttons, strap and piezo. Beyond Kepler, it adds:
+- a full-color AMOLED;
+- a large rechargeable battery;
+- native USB and charging through sealed pads on a custom deeper plastic back plate, so the watch can be waterproof
+  and reprogrammed without opening it;
+- 16 MB of storage for games and apps.
 
-## Features the watch must do (chosen by the owner 2026-12-04)
+## Owner requirements (2026-12-04)
 
-Phone over Bluetooth:
-- Notifications (calls, texts, app alerts with sender name)
-- Music control from the keypad
+- **Board:** significantly capable; full color; great battery; hackable; create games; run whatever.
+
+**Phone over Bluetooth**
+- Notifications
+- Music control
 - Find phone / find watch
-- Time, time zone, weather and calendar sync
+- Time, weather and calendar sync
 
-Keypad (16 keys), beyond the calculator:
-- Bluetooth keyboard / macros (acts as a wireless keypad for a PC or phone)
-- Quick replies and short text entry
-- Direct-launch keys (timer, stopwatch, alarm, flashlight, counter)
+**Keypad, beyond the calculator**
+- Bluetooth keyboard / macros
+- Quick replies and text entry
+- Direct-launch keys
 - Games
-- BLE security work (sniff / relay). Built for the owner's own devices and learning; the radio is wired, the pentest firmware is the owner's to write.
+- BLE security work on the owner's own devices: the radio is wired, and the firmware is the owner's to write.
 
-Extra hardware on the board:
-- Flashlight / backlight LED
-- Environment sensors (temperature, pressure / altitude, compass)
+**Extra hardware**
+- Flashlight LED
+- Environment sensors: temperature, pressure / altitude, compass
 
-Display behaviour:
-- OLED, wakes on a button press (not always-on)
+**Display**
+- OLED, wakes on a button press, full color.
 
-Almost every keypad and phone feature is firmware on the nRF54L15 and costs no extra parts. The flashlight LED,
-the environment sensors and the display each add parts, folded into the parts list below.
+## Chosen parts
 
-## Mechanical (from published CA-53W projects, to confirm on a real watch)
+| Block | Part | Why | JLCPCB no. / source | Stock 2026-12-04 | Unit price |
+|---|---|---|---|---|---|
+| MCU + Bluetooth | **Nordic nRF5340** (aQFN94 7x7) | Dual Cortex-M33; app core at 128 MHz with 512 KB RAM and 1 MB flash. Hardware QSPI at 96 MHz. **Native USB.** BLE with HID. 48 GPIO. System ON 1.3-1.7 uA. Same chip and PMIC family as the open ZSWatch | C3015611 (X-ray inspection required) | 4,045 | $7.25 |
+| Storage for games / apps | GigaDevice **GD25LQ128EWIGR**, 16 MB QSPI NOR, 1.8 V | Cheapest and best-stocked 16 MB part; 1 uA deep power-down | C2928889 | 4,887 | $1.16 |
+| Display | **0.95" 120x240 full-color AMOLED** (buydisplay ER-OLED0.95-4C, SH8501, 4-wire SPI) | Only full-color OLED class close to the window. Active area 21.6 x 10.8 mm; glass 27.35 x 12.8 x 0.75 mm; 450 nits | buydisplay | in stock | $3.74 |
+| AMOLED supply | TI TPS65631 (ELVDD +4.6 V, ELVSS negative), 3 x 3 mm **(compatibility to confirm)** | The panel needs +4.6 V / about -2.4 V | to source | not checked | not priced |
+| Charger / power | Nordic **nPM1304** | Charges from 4 mA to 100 mA; two bucks; ship mode at 370 nA; Zephyr driver | CSP: C49449664 / QFN32: C49448846 | CSP 1,414 / QFN 0 (DigiKey QFN: 429) | $3.22 / $4.22 |
+| Battery | **502530 protected LiPo, 370 mAh**, 30 x 25 x 5 mm (ampul.eu, EU). US option: Adafruit #4237, 350 mAh, 32.5 x 25 x 5 mm | Largest protected cell found that fits a back plate with about 30 x 32 mm inside | ampul.eu / Adafruit | in stock | EUR 5.62 / $5.95 |
+| Pressure + temperature | Bosch **BMP581**, 2 x 2 mm, I2C 0x46 | 1.3 uA at 1 Hz | C5362283 | 23,780 | $2.21 |
+| Compass | MEMSIC **MMC5603NJ**, 0.8 x 0.8 mm, I2C 0x30, 1.62-3.6 V | 1 uA power-down | C404328 | 14,169 | $0.29 |
+| Flashlight | XL-3216UWC white LED, 1206 | 1.3 cd at 20 mA | C965828 | 294,416 | $0.01 |
+| USB ESD | ST USBLC6-2P6 | Protects the exposed D+/D- pads | C15999 | 50,935 | $0.28 |
+| USB / SWD switch | TI TS3USB221 (UQFN-10 1.5 x 2) | Same pads carry USB or SWD, so a bricked board can always be recovered | C130085 | 3,290 | $0.32 |
+| Antenna | Rainsun AN2051-245 chip antenna | 1.07 mm tall | C99727 | 40,421 | $0.46 |
+| Crystals | 32 MHz (e.g. YXC X201632MKB4SI, C718072) and 32.768 kHz 2012 +-20 ppm (e.g. Seiko SC-20S, C97603) | Timekeeping about +-1.7 s/day **(inferred)** | as listed | in stock | $0.11 / $0.24 |
+| Charge + data cable | 4-contact magnetic pogo: VBUS, D+, D-, GND (Adafruit #5412 style, or ATTEND 303C IP67 4-pin) | One cable charges, flashes and runs serial / USB | Adafruit / DigiKey | in stock | $4.95 / $10.30 |
+| Buzzer, keypad, side buttons | Original Casio parts | Reused | - | - | - |
 
-| Item | Value | Source |
-|---|---|---|
-| Board outline | 25.6 x 27.6 mm, 2.5 mm corner radius, 0.6 mm relief on the lower 11.1 mm of the side-button edge | GoodWatch `goodwatch30.kicad_pcb` |
-| Keypad contact | 9 pads, 1.5 mm pitch, 0.985 x 1.75 mm, row centre 2.6 mm above bottom edge, first pad 6.7 mm from left edge; 8 of the 9 pads used as a 4x4 matrix | GoodWatch |
-| Original LCD contact (not used by this board) | 35 pads, 0.6 mm pitch, row centre 11.4 mm below top edge | GoodWatch |
-| Holes | two 1.2 mm unplated at x = 1.6 and 23.9 mm, 13.8 mm above bottom edge; two 1.0 mm unplated at top edge | GoodWatch |
-| Component height, display side | about 1.00 mm | Outatime Pro project log |
-| Board thickness | 0.8 mm planned. Original thickness not found; Outatime Pro uses 0.6 mm | - |
+Per-board parts are about **$17.20 (estimate)**: the $10.29 baseline plus $6.91 for the upgrade. The AMOLED supply chip is not priced.
 
-GoodWatch has no licence file, so its files are used as a measurement reference only. Nothing is copied from them.
+### Why the nRF5340 and not the others (from the 2026-12-04 comparison)
 
-### Dimensions found in a CAD model (GoodWatch `measurements/`, a hobbyist FreeCAD caliper model, not Casio data)
+- **nRF54L15 (previous pick):** no USB, 256 KB RAM, no hardware QSPI (its software QSPI has a reported hang after BLE
+  bonding), and 31 GPIO against about 30 needed.
+- **SiFli SF32LB52x (Pebble Time 2 chip):** has a GPU and PSRAM, but its Bluetooth stack is closed binaries. That
+  works against "hackable".
+- **ESP32-S3 / C6 / C5:** 28 mA active and a 240 uA light-sleep floor, so about half the battery life.
+- **RP2350:** no radio, and dormant current is 1.4-1.8 mA as measured on boards.
+- **Ambiq Apollo4 Blue Plus:** 0 stock.
+- **nRF54H20:** not at LCSC.
 
-| Item | Value | Note |
-|---|---|---|
-| LCD glass | 23.7 x 11.6 x 0.7 mm | original segment LCD, which this board replaces |
-| Display window in the case front | opening 23.0 x 10.5 mm; an upper bound on what is visible | the replacement display must show through this |
-| Component height limit, display side of board | about 0.65 mm | a chip antenna does not fit here; tall parts go on the rear |
-| Caseback | stainless steel, 4 PH000 screws into plastic, rubber sealing ring | screw spacing and dish depth still not published |
-| Piezo | disc glued to the caseback, met by a coil spring through a hole at the keypad end | disc diameter not published |
-| Keypad matrix (GoodWatch, firmware-remappable) | rows: `7 8 9 /` / `4 5 6 *` / `1 2 3 -` / `0 . = +`; 8 of 9 strip pads used, leftmost pad unused | legends are the physical keys |
-| Side buttons | two on one side: MODE/C, and recessed ADJ; leaf springs to the board edge at 3.8 mm and 11.3 mm above the bottom edge | pusher diameter not published |
+## Display fit (first item to settle)
 
-Local CAD copies: `C:\Users\Admin\AppData\Local\Temp\claude\s\531028030823\scratchpad\cad\`.
+- No full-color panel (OLED, AMOLED or IPS TFT) fits inside the original Casio module frame, which is 25.9 mm wide
+  inside.
+- The AMOLED glass is 27.35 mm long. Its active area sits off-centre, toward the driver end.
+- Plan: replace Casio's plastic module frames with our own 3D-printed frame, so the panel uses the case's inner width.
+- The case is 34.4 mm wide outside; its inner width is not published. **To confirm by test-fitting the $3.74 panel in
+  the opened watch.** No calipers are needed.
+- Firmware: Zephyr and LVGL have no SH8501 / RM69310 driver, so one gets written on Zephyr's MIPI-DBI layer. This is
+  ordinary SPI with a D/C pin.
+- Fallback, only if the AMOLED cannot physically fit: JDI LPM009M360A, 72x144, 24.01 x 12.455 x 0.844 mm. It fits the
+  original frame but has 8 colours, not full colour, and is not an OLED.
 
-Still not published anywhere online (need a real watch): caseback outline, screw-hole spacing, dish depth;
-gasket and screw part numbers and sizes; piezo disc diameter; exact visible window size; crystal-to-PCB depth;
-total internal cavity depth; key pitch.
+## Battery life (estimate, display lit 5% of the day = 1.2 h, BLE connected, 333 mAh usable from 370 mAh)
 
-## Parts
-
-| Block | Part | Package | JLCPCB no. | JLCPCB stock 2026-12-04 |
-|---|---|---|---|---|
-| MCU + Bluetooth | Nordic nRF54L15-QFAA-R | QFN48 6x6, 0.4 mm pitch | C42458750 | 6,884 |
-| Charger / power | Nordic nPM1304-QEAA | QFN32 5x5, 0.5 mm pitch | C49448846 (R7), C49449665 (R) | 0 (pre-order). CSP version C49449664: 1,414 |
-| Display | 0.87" 128x32 OLED, SSD1316, I2C (buydisplay ER-OLED0.87-1) | 14-pin solder-type FPC, 0.62 mm pitch; panel 29.0 x 8.7 x 1.25 mm | bought separately, hand-soldered | - |
-| Battery | 3.7 V LiPo pouch with built-in protection. Example: DNK351220, 50 mAh, 3.5 x 12 x 20 mm | 2 wires | bought separately | size is final only after the back plate depth is known |
-| Antenna | Rainsun AN2051-245 chip antenna | 5.05 x 2.0 x 1.07 mm | C99727 | 40,421 |
-| 32 MHz crystal | 2016 size, CL 8 pF, +-40 ppm | - | to pick | - |
-| 32.768 kHz crystal | 2012 size, CL 9 pF, +-20 ppm | - | to pick | - |
-| Buzzer | original Casio piezo on the back plate, via spring contact | - | reused | - |
-| Keypad, side buttons | original Casio parts | - | reused | - |
-| Charge cable | 2-pin magnetic pogo, e.g. Xinyangze YZR0158 class, 2.5 mm pitch | - | C3001863 | not checked |
-
-Passives follow the two Nordic reference circuits:
-- nRF54L15: "Circuit configuration 1 for QFN48 (QFAA)", reference layout v0.8 (DC/DC inductor 4.7 uH on DCC is mandatory).
-- nPM1304: reference configuration with BUCK1 only, no thermistor.
-
-## Power tree
-
-```
-charge pad (+) --> series Schottky diode --> nPM1304 VBUS (4.0-5.5 V)
-charge pad (-) --> GND
-LiPo (+)       --> nPM1304 VBAT
-nPM1304 VSYS   --> PVDD (buck input), LSIN1
-nPM1304 BUCK1  --> 1.8 V rail: nRF54L15 VDD, nPM1304 VDDIO, OLED VDD (logic), I2C pull-ups
-nPM1304 LSOUT1 --> OLED VBAT (charge-pump supply, needs 3.5-4.2 V), switched off when the display sleeps
-```
-
-- VSET1 = 47 kOhm to GND gives BUCK1 = 1.8 V. This is the arrangement Nordic's application example names for an nRF host.
-- VSET2 grounded: BUCK2 off.
-- NTC tied to GND and DISABLENTC set in firmware (no thermistor).
-- CC1 / CC2 unused (plain 5 V on two pads; input limit stays at the 100 mA default).
-- Charge settings in firmware for the 50 mAh example cell: 10 mA (0.2C, the cell's recommended rate), termination 4.20 V. nPM1304 range is 4-100 mA in 0.5 mA steps.
-- The series Schottky on the charge pad is **(inferred)** design: Nordic gives no number for battery-to-VBUS leakage and states VBUS has no reverse-polarity protection. The diode covers both, so the exposed pads are dead when no charger is attached.
-- Ship mode is left by attaching the charger (VBUS above 3.9 V). SHPHLD goes to a test pad only, not to an nRF pin (Nordic advises against that connection).
-
-## nRF54L15 pin assignments
-
-Rules that shaped this (Nordic product specification):
-- Only ports P0 and P1 can wake the chip or raise pin interrupts. P2 cannot. So every key and button line is on P0 or P1.
-- I2C (TWIM) is available on P1 and P0 only, and SCL must be on a clock pin.
-- PWM is available on P1 pins only.
-- P1.00 / P1.01 are the 32.768 kHz crystal pins.
-
-| Pin | Name | Net | Notes |
+| Case | Lit current | mAh/day | Days |
 |---|---|---|---|
-| 1 | P1.00 / XL1 | XL1 | 32.768 kHz crystal |
-| 2 | P1.01 / XL2 | XL2 | 32.768 kHz crystal |
-| 3 | P1.02 / NFC1 | spare | test pad |
-| 4 | P1.03 / NFC2 | spare | test pad |
-| 5 | P1.04 (clock pin) | I2C_SCL | OLED + nPM1304, pull-up to 1.8 V |
-| 6 | P1.05 | I2C_SDA | OLED + nPM1304, pull-up to 1.8 V |
-| 7 | P1.06 | BUZZER | PWM to piezo through a series resistor |
-| 8 | P1.07 | KEY_COL0 | keypad strip |
-| 9 | P1.08 | KEY_COL1 | keypad strip |
-| 37 | P1.09 | KEY_COL2 | keypad strip |
-| 38 | P1.10 | KEY_COL3 | keypad strip |
-| 39 | P1.11 | KEY_ROW0 | keypad strip |
-| 40 | P1.12 | KEY_ROW1 | keypad strip |
-| 41 | P1.13 | KEY_ROW2 | keypad strip |
-| 42 | P1.14 | KEY_ROW3 | keypad strip |
-| 23 | P0.00 | BTN_UPPER | side button leaf contact |
-| 24 | P0.01 | BTN_LOWER | side button leaf contact |
-| 27 | P0.02 | PMIC_INT | from nPM1304 GPIO1 |
-| 28 | P0.03 | spare | test pad |
-| 29 | P0.04 | spare | test pad |
-| 15 | P2.04 | OLED_RES# | display reset |
-| 18 | P2.07 | DBG_RX / SWO | test pad |
-| 19 | P2.08 | DBG_TX | test pad |
-| 11-14, 16, 17, 20, 21 | P2.00-P2.03, P2.05, P2.06, P2.09, P2.10 | spare | unconnected |
-| 25 | SWDIO | SWDIO | programming pad |
-| 26 | SWDCLK | SWDCLK | programming pad |
-| 30 | nRESET | nRESET | programming pad |
-| 31 | ANT | RF | Nordic filter network, then a pi-network footprint, then the chip antenna |
-| 32 | VSS_PA | radio ground | per Nordic layout notes |
-| 34, 35 | XC1, XC2 | 32 MHz crystal | internal load capacitors |
-| 33, 43 | DECRF, DECA | 0.9 V decoupling | tied together |
-| 45 | DECD | 0.9 V decoupling | |
-| 46 | DCC | 4.7 uH to DECD | |
-| 10, 22, 36, 47, 48 | VDD | 1.8 V | |
-| 44, pad | VSS | GND | |
+| Typical watch face, about 20% of pixels lit | AMOLED 6.45 + MCU 3.52 + 1.0 allowance = 10.97 mA | 10.97 x 1.2 + 0.456 unlit + 0.069 notifications = 13.69 | **about 24 days** |
+| Full-white screen | 18.56 + 3.52 + 1.0 = 23.08 mA | 23.08 x 1.2 + 0.456 + 0.069 = 28.22 | **about 12 days** |
 
-Which of the 9 keypad pads is which row and column is **(to confirm)** with a multimeter on the real keypad. The ROW/COL nets are all on wake-capable pins, so they can be swapped in firmware.
+- All inputs are inferred: AMOLED currents from the Truly TR095A120SPC datasheet at 85% conversion, and the unlit
+  budget of 20 uA from part datasheets plus an assumed BLE connection cost.
+- Screen-on time dominates (about 96% of daily charge in the typical case), so dark watch faces and short wake times
+  are the biggest lever.
 
-Programming pads (rear side, for pogo pins): VDD, GND, SWDIO, SWDCLK, nRESET, DBG_TX, DBG_RX, SHPHLD. Programmer: J-Link, or an nRF54L15 DK through its "Debug out" header.
+## Thickness
 
-## nPM1304 pin assignments (QFN32)
+The 5 mm cell sits behind the board in the deeper back plate, where the original 1.6 mm coin cell sat. The watch grows
+from 8.2 mm to roughly **12 mm (inferred)**.
+
+## Power tree (inferred design from the datasheets)
+
+```
+4-pin pad VBUS --> Schottky --> nPM1304 VBUS, nRF5340 VBUS (USB)
+4-pin pad D+/D- --> USBLC6 ESD --> TS3USB221 --> nRF5340 USB  or  SWDIO/SWDCLK (default by resistor: SWD)
+LiPo 370 mAh   --> nPM1304 VBAT
+nPM1304 VSYS   --> PVDD, TPS65631 input (AMOLED +4.6 V / negative), flashlight LED switch
+nPM1304 BUCK1  1.8 V --> nRF5340, GD25LQ128 flash, MMC5603NJ, BMP581, AMOLED IOVDD, nPM1304 VDDIO
+nPM1304 BUCK2  3.0 V --> AMOLED VCI (2.4-3.3 V), switched off when the display sleeps
+```
+
+- VSET1 47 kOhm (BUCK1 = 1.8 V), VSET2 150 kOhm (BUCK2 = 3.0 V); NTC to GND with DISABLENTC set; CC1/CC2 to GND.
+- Charge current 100 mA (0.27C on 370 mAh). Drop to 74 mA or less below 15 C **(inferred, from cell datasheets)**.
+- nRF5340 supply range and 32 MHz SPI capability for the AMOLED: **to confirm** in the nRF5340 product specification.
+- nRF5340 pin assignments: **to do**, from the nRF5340 aQFN94 pin table. The previous nRF54L15 table is retired.
+- The aQFN94 package may need via-in-pad or finer vias: **to confirm** with JLCPCB capabilities.
+
+### nPM1304 pins (QFN32 numbering; CSP balls to map if the CSP is used)
 
 | Pin | Name | Net |
 |---|---|---|
-| 1 | VOUT1 | 1.8 V rail (sense) |
-| 3 | SW1 | 2.2 uH to 1.8 V rail |
+| 1, 3 | VOUT1, SW1 | 1.8 V rail, 2.2 uH |
+| 32, 5 | VOUT2, SW2 | 3.0 V rail, 2.2 uH |
 | 2, 6 | PVSS1, PVSS2 | GND |
 | 4 | PVDD | VSYS |
-| 5, 32 | SW2, VOUT2 | BUCK2 unused **(to confirm unused-pin handling in the datasheet)** |
-| 7 | GPIO0 | spare |
-| 8 | GPIO1 | PMIC_INT |
-| 9, 10, 11 | GPIO2-4 | spare |
-| 12 | VDDIO | 1.8 V rail |
-| 13, 14 | SDA, SCL | I2C_SDA, I2C_SCL (address 0x6B) |
+| 8 | GPIO1 | PMIC_INT to nRF5340 |
+| 12 | VDDIO | 1.8 V |
+| 13, 14 | SDA, SCL | I2C (address 0x6B) |
 | 15 | SHPHLD | test pad |
-| 16 | VSET2 | GND |
-| 17 | VSET1 | 47 kOhm to GND |
+| 16, 17 | VSET2, VSET1 | 150 kOhm, 47 kOhm to GND |
 | 18 | NTC | GND |
 | 19 | VBAT | LiPo + |
 | 20 | VSYS | VSYS |
-| 21 | VBUS | charge pad + through Schottky |
+| 21 | VBUS | pad VBUS through Schottky |
 | 22 | VBUSOUT | decoupling capacitor only |
 | 23, 24 | CC1, CC2 | GND |
-| 25, 26, 27 | LED0-2 | unused **(to confirm)** |
-| 28, 29 | LSIN1, LSOUT1 | VSYS in, OLED VBAT out |
-| 30, 31 | LSIN2, LSOUT2 | unused **(to confirm)** |
-| pad | AVSS | GND |
+| 7, 9-11, 25-31 | GPIO0, GPIO2-4, LED0-2, LSIN/LSOUT1-2 | unused **(to confirm unused-pin handling)** |
 
-## OLED tail (ER-OLED0.87-1, 14 pins)
+## Mechanical
 
-| Pin | Name | Net |
+### From published CA-53W projects
+
+| Item | Value | Source |
 |---|---|---|
-| 1, 2 | C2P, C2N | 1.0 uF flying capacitor |
-| 3, 4 | C1P, C1N | 1.0 uF flying capacitor |
-| 5 | VBAT | nPM1304 LSOUT1, 1.0 uF to GND |
-| 6 | VBREF | not connected |
-| 7 | VSS | GND |
-| 8 | VDD | 1.8 V, 1.0 uF to GND |
-| 9 | RES# | OLED_RES# |
-| 10 | SCL | I2C_SCL |
-| 11 | SDA | I2C_SDA |
-| 12 | IREF | resistor to GND, value **(to confirm)** |
-| 13 | VCOMH | 2.2 uF to GND |
-| 14 | VCC | 2.2 uF to GND |
+| Board outline | 25.6 x 27.6 mm, 2.5 mm corner radius, 0.6 mm relief on the side-button edge | GoodWatch `goodwatch30.kicad_pcb` |
+| Keypad strip | 9 pads, 1.5 mm pitch, 0.985 x 1.75 mm, row centre 2.6 mm above bottom edge, first pad 6.7 mm from left | GoodWatch |
+| Keypad matrix | rows `7 8 9 /`, `4 5 6 *`, `1 2 3 -`, `0 . = +`; leftmost of 9 pads unused | GoodWatch wiki |
+| Side buttons | MODE/C and recessed ADJ; leaf springs to the board edge at 3.8 mm and 11.3 mm above bottom | GoodWatch |
+| Board thickness | 0.6 mm used by replacement designs | Outatime Pro, Cuora |
 
-Capacitor values are from the SSD1316 controller datasheet's charge-pump example; which value sits on which pin is **(inferred)** from the figure and must be checked against the datasheet drawing. I2C address 0x3C **(inferred)**.
+GoodWatch has no licence file, so it is used as a measurement reference only; nothing is copied from it.
 
-## Ordering notes (JLCPCB)
+### From the GoodWatch `measurements/` CAD (hobbyist FreeCAD caliper model)
 
-- Online editor: EasyEDA orders to JLCPCB from inside the editor. The nRF54L15 part page shows an EasyEDA library entry; the nPM1304 QFN32 one is not confirmed.
-- Assembly tier: Nordic's reference circuit uses 0201 parts and this board has parts on both sides, so it needs JLCPCB **Standard** assembly (Economic is single-sided, 0402 minimum).
-- Standard assembly needs boards of 70 x 70 mm or more, so this 25.6 x 27.6 mm board goes in a panel with edge rails (rails 5 mm or wider).
-- 0.8 mm thickness is offered in both tiers.
+| Item | Value |
+|---|---|
+| Original LCD glass | 23.7 x 11.6 x 0.7 mm |
+| Frame opening over display | 23.0 x 10.5 mm |
+| Front frame / rear frame | 3.3 mm / 2.0 mm thick |
+| Component height, display side | about 0.65 mm |
+| Caseback | stainless steel, 4 PH000 screws into plastic, rubber sealing ring |
+| Piezo | glued to caseback, coil spring through the rear frame at the keypad end |
 
-## Cost and timeline (research 2026-12-04, estimates marked)
+Local copies: `C:\Users\Admin\AppData\Local\Temp\claude\s\531028030823\scratchpad\cad\`.
+
+### Not published anywhere online
+
+- Case inner width (decides the AMOLED fit).
+- Caseback outline, screw-hole spacing, dish depth.
+- Gasket and screw sizes.
+- Piezo disc diameter.
+- Exact visible window.
+- Crystal-to-PCB depth.
+- Key pitch.
+
+These come from the real watch.
+
+## Cost (estimate, 2026-12-04, delivered to the US)
 
 | | 2 watches | 5 watches |
 |---|---|---|
-| JLCPCB boards + Standard assembly + parts + UPS + 35% US tariff | ~$273 (est) | ~$324 (est) |
-| CA-53W-1 watches at $39.95 | $79.90 | $199.75 |
-| Displays + batteries + pogo cables | ~$29 (est) | ~$73 (est) |
-| nRF54L15 DK programmer (once) | $39.00 | $39.00 |
-| **Total, less back plate** | **~$421 (est)** | **~$636 (est)** |
+| Bare PCB, 5 panels 70x70 2x2, 4-layer 0.8 mm ENIG | $45.30 | $45.30 |
+| Standard assembly, both sides (+8 unique parts x $1.53 over baseline) | $125.78 | $136.65 |
+| Board parts ($10.29 baseline + $6.91 upgrade per board) | $38.64 | $86.04 |
+| 35% US tariff on the three lines above (JLCPCB DDP) | $73.40 | $93.80 |
+| JLCPCB shipping, UPS DDP | $25.51 | $25.51 |
+| **JLCPCB subtotal** | **$308.63** | **$387.30** |
+| CA-53W-1 at $39.95 | $79.90 | $199.75 |
+| AMOLED at $3.74 | $7.48 | $18.70 |
+| Battery at $5.95 | $11.90 | $29.75 |
+| 4-pin magnetic USB cable at $4.95 | $9.90 | $24.75 |
+| Programmer: nRF54L15 DK (its Debug-out programs nRF53 targets), once | $39.00 | $39.00 |
+| **Total** | **$456.81** | **$699.25** |
 
-- Per-board parts about $10 (nPM1304 QFN pre-order) or about $9.30 (CSP).
-- JLCPCB pre-collects a **35% US tariff** on PCB and PCBA for individual buyers (their rate table, effective 2026-03-17).
-- Timeline if all parts are in stock: about day 9 earliest, day 12-16 typical. With the zero-stock nPM1304 QFN pre-order: about day 30-45.
+- Not included:
+  - back plate and frame 3D printing (SLA from $0.30 a part plus 40% tariff and shipping, not quoted);
+  - the AMOLED supply chip;
+  - buydisplay and Adafruit shipping;
+  - passives beyond the $0.01-each assumption.
+- The assembly fee table and the 35% tariff base come from JLCPCB's published pages. No live assembly quote was
+  possible without Gerbers.
 
-Key prices: nRF54L15 $4.61; nPM1304 QFN $4.22 (pre-order, 0 stock) / CSP $3.22 (1,414 stock) / DigiKey QFN $3.36 (429 stock);
-AN2051 antenna $0.46; 32 MHz crystal from $0.07; 32.768 kHz crystal from $0.24; OLED panel $1.83 (buydisplay);
-Adafruit 100 mAh LiPo $5.95; nRF54L15 DK $39.00; CA-53W-1 $39.95 (Walmart, in stock; Casio US sold out).
+## Timeline
 
-Sourcing changes: the pogo receptacle LCSC C3001863 is discontinued, use a 2-pin 2.54 mm magnetic pair (Amazon ~$6.80
-or AliExpress ~$1). Order the watch from Walmart; Casio US is sold out and Amazon quotes Dec 23 - Jan 8.
+- **Parts:** all in stock if the nPM1304 CSP is used. The QFN32 is 0 at JLCPCB: a pre-order puts boards at about
+  day 30-45, and consigning a DigiKey QFN is also possible.
+- **Board order to delivery:** about day 9 earliest, day 12-16 typical (estimate).
+- **Before the board can be ordered:** schematic, layout, and the AMOLED test-fit in a real watch, which fixes the
+  frame and display position.
 
 ## Open items
 
-0. **Display fit (first to settle).** The 0.87" (29.0 x 8.7 mm) and 0.91" (30.0 x 11.5 mm) OLED panels are wider than the 25.6 mm module cavity and the 23.0 x 10.5 mm window, even though their active areas fit. The display must be re-chosen to a panel whose glass outline fits inside about 25 x 11 mm, or mounted by the custom front/back parts. Resolve once the watch is measured.
-1. nPM1304 QFN32 is at zero stock at JLCPCB. Choices: pre-order it, consign a DigiKey unit ($3.36, 429 in stock), or switch to the in-stock CSP package (harder to inspect and rework).
-2. Piezo loudness at 1.8 V direct drive is unknown **(inferred: quiet)**. Casio's original board is presumed to have used a 14 mH inductor; Outatime Pro uses a PAM8904 driver.
-3. OLED VBAT needs 3.5 V or more, so the display is out of spec once the battery drops below about 3.5 V.
-4. Antenna match on a board this small must be tuned; a pi-network footprint is kept for that. Keep-out for the AN2051 was not found.
-5. Does the 29.0 x 8.7 mm OLED fit the CA-53W window and LCD seat? Needs the watch.
-6. All **(to confirm)** rows above.
+1. AMOLED test-fit in the real watch (case inner width).
+2. nPM1304 package: CSP (in stock) or QFN32 (pre-order or DigiKey consign).
+3. TPS65631 compatibility with the SH8501 / RM69310 panel supply (SWIRE vs CTRL).
+4. nRF5340 pin assignment; supply range; aQFN94 fab rules at JLCPCB.
+5. Antenna match on a small board; keep a pi-network footprint.
+6. Piezo loudness at 1.8 V drive (Casio's board used a 14 mH inductor).
+7. Back plate and front frame CAD: battery pocket, 4 sealed pads, gasket seat, piezo, screw pattern.
 
 ## Sources
 
-- Nordic nRF54L15 product specification: https://docs.nordicsemi.com/r/bundle/ps_nrf54l15/
-- Nordic nRF54L15 QFAA reference layout v0.8: https://www.nordicsemi.com/Products/nRF54L15/Reference-layout
-- Nordic nPM1304 product specification: https://docs.nordicsemi.com/r/bundle/ps_npm1304/
-- ER-OLED0.87-1 datasheet: https://download.mikroe.com/documents/datasheets/ER-OLED0.87-1_datasheet.pdf
-- SSD1316 datasheet: https://luma-oled.readthedocs.io/en/latest/_downloads/3e339f2a68629753fa43c224189f1638/SSD1316.pdf
-- DNK351220 cell: https://www.dnkpower.com/wp-content/uploads/2023/11/DNK351220-3.7V-50mAh-Lipo-Battery-Specification.pdf
-- Rainsun AN2051-245: https://www.micros.com.pl/mediaserver/info-rf%20blu-ant2051-245.pdf
-- GoodWatch (CA-53W board measurements): https://github.com/travisgoodspeed/goodwatch
+- nRF5340: https://www.nordicsemi.com/Products/nRF5340 ; product brief https://cd0.nordicsemi.com/-/media/Software-and-other-downloads/Product-Briefs/nRF5340-SoC-PB.pdf
+- nPM1304: https://docs.nordicsemi.com/r/bundle/ps_npm1304/
+- AMOLED: https://www.buydisplay.com/0-95-inch-micro-full-color-amoled-display-panel-rgb-120x240-sh8501-spi ; https://www.panoxdisplay.com/uploadfile/datasheet/BO095F120S.pdf ; https://www.panoxdisplay.com/uploadfile/datasheet/TR095A120SPC_1-10_1.pdf
+- TPS65631: https://www.ti.com/product/TPS65631
+- GD25LQ128E: https://download.gigadevice.com/Datasheet/DS-00533-GD25LQ128E-Rev1.3.pdf
+- 502530 370 mAh: https://ampul.eu/en/battery/4044-li-pol-battery-370mah-37v-502530 ; Adafruit #4237: https://www.adafruit.com/product/4237
+- BMP581: https://www.bosch-sensortec.com/products/environmental-sensors/pressure-sensors/bmp581/ ; MMC5603NJ: https://www.espruino.com/files/MMC5603NJ.pdf
+- Adafruit #5412 cable: https://www.adafruit.com/products/5412 ; ATTEND 303C: https://www.digikey.com/en/products/detail/attend-technology/303C-C3018-25-04/27545529
+- MCUboot USB serial recovery: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/app_dev/bootloaders_dfu/mcuboot_serial_recovery.html
+- ZSWatch (nRF5340 + nPM1300 open watch): https://github.com/ZSWatch/ZSWatch
+- JDI LPM009M360A (fallback): https://file2.dzsc.com/product/23/06/15/1205976_145554084.pdf
+- GoodWatch (CA-53W measurements): https://github.com/travisgoodspeed/goodwatch
 - Outatime Pro (CA-53W, CC BY-SA 4.0): https://github.com/evyd13/outatime-pro
 - F91 Kepler (MIT, Pegor 2022): https://github.com/PegorK/F91_Kepler
-- JLCPCB assembly capabilities: https://jlcpcb.com/capabilities/pcb-assembly-capabilities
+- JLCPCB assembly pricing: https://jlcpcb.com/help/article/pcb-assembly-price ; tariff: https://jlcpcb.com/help/article/us-tariff-policy-faq
